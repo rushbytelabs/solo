@@ -8,6 +8,7 @@ import "@fontsource-variable/jetbrains-mono/index.css";
 import "./styles.css";
 import "./shell.css";
 import "./polish.css";
+// Graphite layout skin; keep last so its overrides win the cascade.
 import "./solo.css";
 
 // Terminal + task views consume `window.SoloServices`; back it with the
