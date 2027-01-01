@@ -60,6 +60,14 @@ Offline demo (no agent runtime, no model calls):
 npm run mock
 ```
 
+### Windows installer
+
+Prebuilt installers are attached to [Releases](https://github.com/rushbytelabs/solo/releases/latest). The current build is SOLO-Setup-1.0.0.exe (Windows x64, unsigned) with a matching .sha256 checksum. Verify the download before running it:
+
+`powershell
+Get-FileHash .\SOLO-Setup-1.0.0.exe -Algorithm SHA256
+`
+
 ### Desktop build (Windows)
 
 ```bash
