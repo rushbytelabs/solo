@@ -1,5 +1,26 @@
+# dependencies
 node_modules/
+
+# build output & packaged releases
 dist/
+out/
+release/
+installer/*.exe
+
+# local runtime state & user workspaces
 workspace/
+.solo/
 *.log
+
+# secrets & env
+.env
+.env.*
+!.env.example
+
+# OS / editor junk
 .DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp

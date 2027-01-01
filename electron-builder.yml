@@ -1,0 +1,46 @@
+appId: dev.solo.workspace
+productName: SOLO
+copyright: Copyright © 2026 SOLO
+directories:
+  buildResources: build
+  output: release
+# Everything the Electron host needs is bundled: main + preload (electron-vite) in
+# the asar; server payload, UI, starter workspace and the agent runtime as
+# extraResources on disk (Node cannot read inside the asar). No node_modules,
+# sources, maps or tests ship.
+files:
+  - out/main/**
+  - out/preload/**
+  - package.json
+  - '!node_modules/**'
+  - '!**/*.map'
+extraResources:
+  - from: out/server
+    to: server
+  - from: out/renderer
+    to: web
+  - from: workspace
+    to: seed/workspace
+    filter:
+      - '**/*'
+      - '!**/.git/**'
+      - '!**/.opencode/**'
+      - '!**/.solo/**'
+      - '!_probe/**'
+      - '!package.json'
+      - '!dev-server.cjs'
+      - '!*.log'
+  - from: build/icon.ico
+    to: icon.ico
+  - from: resources/icon.png
+    to: icon.png
+asar: true
+npmRebuild: false
+win:
+  executableName: SOLO
+  icon: build/icon.ico
+  # Packaged folder only — the shipped installer is Inno Setup (installer/SOLO.iss).
+  target:
+    - dir
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  legalTrademarks: SOLO
