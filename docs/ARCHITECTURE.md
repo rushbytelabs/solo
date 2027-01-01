@@ -22,7 +22,7 @@ SOLO is a local-first desktop and web workspace built around one HTTP service, o
 
 - **Electron main** (`src/main/`) creates a hardened window, enforces a single instance, supervises the local server and runtime, and hosts the native browser view where embedding is not possible.
 - **Server** (`server/`) is a plain `node:http` service with an SSE event stream, a per-workspace service binding and the workspace infrastructure hub.
-- **Renderer** (`web/`) is a React 19 + Vite single-page app. In development it runs on `:5173` and proxies `/api` to the server on `:4310`; in production the server serves the built bundle from `out/renderer`.
+- **Renderer** (`web/`) is a React 19 + Vite single-page app. In development it runs on `:5173` and proxies `/api` to the server on `:4310`; in production the server serves the built bundle from `dist/web` (or `out/renderer` in the desktop app). `web/index.html` carries the pre-hydration app skeleton and a no-JavaScript fallback so the shell paints stable before the module graph loads.
 - **Agent runtime** is spawned on a loopback port, health-probed, and respawned if it exits. No external service is required.
 - **Egress sidecar** routes outbound requests when the provider path needs isolation; it is supervised the same way.
 
