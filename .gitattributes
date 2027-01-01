@@ -9,6 +9,8 @@
 # Text sources
 *.py text diff=python
 *.js text
+*.mjs text
+*.cjs text
 *.jsx text
 *.ts text
 *.tsx text
