@@ -13,6 +13,9 @@ workspace/
 *.log
 /server/NOTES.md
 
+# generated installer script (npm run installer:win)
+installer/SOLO.iss
+
 # test & tooling output
 coverage/
 .tmp/

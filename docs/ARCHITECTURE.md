@@ -88,7 +88,8 @@ SOLO is a local-first desktop and web workspace built around one HTTP service, o
 | UI build | `npm run build` | `dist/web` for standalone serving |
 | Desktop bundle | `npm run build:desktop` | `out/main`, `out/preload`, `out/renderer`, `out/server` |
 | Windows package | `npm run pack:win` | `release/win-unpacked/` with runtime and starter workspace |
-| Installer | `npm run installer:win` | `installer/SOLO.iss` and `release/SOLO-Setup-<version>.exe` (Inno Setup 6) |
+| Installer | `npm run installer:win` | Generated Inno Setup script (`installer/SOLO.iss`, gitignored) and `release/SOLO-Setup-<version>.exe` (Inno Setup 6) |
+| Release audit | `npm run audit:release` | `release/release-audit.json` — file inventory, hashes, required payload and UI text checks |
 
 Packaging never includes `node_modules`, source maps or tests. The Inno Setup script uses a stable AppId, branded icon and wizard images, and a factory-reset install that removes stale files before copying the new payload.
 

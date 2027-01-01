@@ -2,26 +2,1326 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#08080a" />
     <meta name="color-scheme" content="dark" />
-    <meta name="description" content="SOLO — one agent, one workspace. A local AI workspace with live diffs, persistent chats and automatic session recovery." />
-    <style>
-      html,
-      body {
-        margin: 0;
-        background: #08080a;
-        color-scheme: dark;
-      }
-    </style>
+    <meta name="application-name" content="SOLO" />
+    <meta name="apple-mobile-web-app-title" content="SOLO" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta
+      name="description"
+      content="SOLO — one agent, one workspace. A local-first AI workspace for Windows with an agent runtime, multi-tab editor, workbench, terminal and embedded browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SOLO" />
+    <meta property="og:title" content="SOLO — One agent. One workspace." />
+    <meta
+      property="og:description"
+      content="A local-first AI workspace with a private agent runtime, multi-tab editor, review, terminal and embedded browser."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SOLO — One agent. One workspace." />
     <title>SOLO — One agent. One workspace.</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0e'/%3E%3Crect x='0.5' y='0.5' width='31' height='31' rx='7.5' fill='none' stroke='%23ffffff' stroke-opacity='0.09'/%3E%3Crect x='9' y='6' width='11' height='20' rx='5.5' fill='%239184f5'/%3E%3Ccircle cx='24' cy='9.5' r='2.8' fill='%2356d4e3'/%3E%3Cpath d='M12.8 16h3.4' stroke='%23061014' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
     />
+    <style>
+      /* Critical shell styles: paint the graphite stage and boot state before the
+         module graph loads so there is never a white flash or layout jump. */
+      :root {
+        --solo-bg: #08080a;
+        --solo-panel: #111214;
+        --solo-raised: #17181b;
+        --solo-line: rgba(255, 255, 255, 0.08);
+        --solo-line-strong: rgba(255, 255, 255, 0.14);
+        --solo-ink: #eef0f3;
+        --solo-ink-soft: #a7abb4;
+        --solo-ink-faint: #6e727c;
+        --solo-accent: #9184f5;
+        --solo-accent-strong: #7c6cf0;
+        --solo-cyan: #56d4e3;
+        --solo-radius-sm: 8px;
+        --solo-radius-md: 12px;
+        --solo-radius-lg: 16px;
+        --solo-radius-xl: 22px;
+        --solo-shadow-lg: 0 24px 80px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+        --solo-font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+        --solo-mono: "JetBrains Mono", "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        height: 100%;
+        background: var(--solo-bg);
+        color-scheme: dark;
+        -webkit-text-size-adjust: 100%;
+        text-rendering: optimizeLegibility;
+        scrollbar-color: #34363c transparent;
+      }
+
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background:
+          radial-gradient(1100px 620px at 50% -8%, rgba(145, 132, 245, 0.07), transparent 62%),
+          var(--solo-bg);
+        color: var(--solo-ink);
+        font-family: var(--solo-font);
+        font-size: 14px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      #root {
+        height: 100%;
+        isolation: isolate;
+      }
+
+      /* Boot stage: shown until React mounts into #root. */
+      .boot {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        height: 100%;
+        padding: 32px;
+        text-align: center;
+        animation: boot-fade-in 0.28s ease-out both;
+      }
+
+      .boot::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(420px 240px at 50% 42%, rgba(145, 132, 245, 0.08), transparent 70%),
+          radial-gradient(300px 220px at 58% 50%, rgba(86, 212, 227, 0.05), transparent 72%);
+      }
+
+      .boot-mark {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 68px;
+        height: 68px;
+        border-radius: 20px;
+        background: linear-gradient(180deg, #1c1d22, #101114);
+        border: 1px solid var(--solo-line-strong);
+        box-shadow: var(--solo-shadow-lg);
+      }
+
+      .boot-mark svg {
+        display: block;
+        width: 44px;
+        height: 44px;
+      }
+
+      .boot-mark::after {
+        content: "";
+        position: absolute;
+        inset: -10px;
+        border-radius: 26px;
+        border: 1px solid rgba(145, 132, 245, 0.18);
+        animation: boot-pulse 2.2s ease-in-out infinite;
+      }
+
+      .boot-title {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+      }
+
+      .boot-sub {
+        max-width: 420px;
+        margin: 0;
+        color: var(--solo-ink-faint);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .boot-bar {
+        position: relative;
+        width: 148px;
+        height: 3px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .boot-bar::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 42%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--solo-accent-strong), var(--solo-cyan));
+        animation: boot-slide 1.4s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+      }
+
+      .boot-hints {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        max-width: 460px;
+        margin-top: 6px;
+      }
+
+      .boot-hints span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border: 1px solid var(--solo-line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--solo-ink-faint);
+        font-family: var(--solo-mono);
+        font-size: 11px;
+      }
+
+      @keyframes boot-fade-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes boot-slide {
+        from {
+          transform: translateX(-110%);
+        }
+        to {
+          transform: translateX(240%);
+        }
+      }
+
+      @keyframes boot-pulse {
+        0%,
+        100% {
+          opacity: 0.35;
+          transform: scale(0.98);
+        }
+        50% {
+          opacity: 0.85;
+          transform: scale(1.02);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .boot,
+        .boot-mark::after,
+        .boot-bar::after {
+          animation: none;
+        }
+        .boot-bar::after {
+          width: 100%;
+          opacity: 0.5;
+        }
+      }
+
+      /* No-JS guide: what SOLO needs and how to start it from the terminal. */
+      .nojs {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        padding: 40px 24px;
+        overflow: auto;
+        background:
+          radial-gradient(1100px 620px at 50% -8%, rgba(145, 132, 245, 0.07), transparent 62%),
+          var(--solo-bg);
+      }
+
+      .nojs-card {
+        margin: 0 auto;
+        width: min(620px, 100%);
+        padding: 32px 34px;
+        border: 1px solid var(--solo-line);
+        border-radius: var(--solo-radius-xl);
+        background: linear-gradient(180deg, rgba(23, 24, 27, 0.96), rgba(15, 16, 18, 0.96));
+        box-shadow: var(--solo-shadow-lg);
+        text-align: left;
+      }
+
+      .nojs-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .nojs-brand svg {
+        width: 34px;
+        height: 34px;
+      }
+
+      .nojs-brand strong {
+        display: block;
+        font-size: 16px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+      }
+
+      .nojs-brand span {
+        color: var(--solo-ink-faint);
+        font-size: 12px;
+      }
+
+      .nojs h1 {
+        margin: 0 0 8px;
+        font-size: 24px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+      }
+
+      .nojs p {
+        margin: 0 0 14px;
+        color: var(--solo-ink-soft);
+        font-size: 14px;
+      }
+
+      .nojs ol {
+        margin: 0 0 18px;
+        padding-left: 20px;
+        color: var(--solo-ink-soft);
+      }
+
+      .nojs li {
+        margin-bottom: 8px;
+      }
+
+      .nojs code {
+        padding: 2px 6px;
+        border: 1px solid var(--solo-line);
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.35);
+        color: var(--solo-ink);
+        font-family: var(--solo-mono);
+        font-size: 12px;
+      }
+
+      .nojs pre {
+        margin: 14px 0 18px;
+        padding: 14px 16px;
+        overflow-x: auto;
+        border: 1px solid var(--solo-line);
+        border-radius: var(--solo-radius-md);
+        background: #0a0b0d;
+        color: #d7dbe2;
+        font-family: var(--solo-mono);
+        font-size: 12.5px;
+        line-height: 1.7;
+      }
+
+      .nojs .nojs-note {
+        margin: 0;
+        padding-top: 14px;
+        border-top: 1px solid var(--solo-line);
+        color: var(--solo-ink-faint);
+        font-size: 12px;
+      }
+
+      .nojs a {
+        color: var(--solo-accent);
+        text-decoration: none;
+      }
+
+      .nojs a:hover {
+        text-decoration: underline;
+      }
+
+      /* Keep the stage calm under high-contrast and forced-colors modes. */
+      @media (forced-colors: active) {
+        .boot-mark,
+        .nojs-card,
+        .nojs pre {
+          border-color: CanvasText;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .nojs-card {
+          padding: 24px 20px;
+        }
+        .nojs h1 {
+          font-size: 21px;
+        }
+      }
+      /* Pre-hydration app skeleton: mirrors the real title bar, chat header,
+         hero and composer geometry so the frame is stable before React mounts. */
+      .bs-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+
+      .bs-tb {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        height: 44px;
+        padding: 0 10px;
+        border-bottom: 1px solid var(--solo-line);
+        background: #1a1b1d;
+        flex: 0 0 auto;
+      }
+
+      .bs-tb-search {
+        position: relative;
+        width: 26px;
+        height: 26px;
+        margin-right: 4px;
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.025);
+      }
+
+      .bs-tb-search::before {
+        content: "";
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        width: 7px;
+        height: 7px;
+        border: 1.5px solid #6c7079;
+        border-radius: 50%;
+      }
+
+      .bs-tb-search::after {
+        content: "";
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        width: 4px;
+        height: 1.5px;
+        border-radius: 1px;
+        background: #6c7079;
+        transform: rotate(45deg);
+      }
+
+      .bs-tab {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 8px;
+        color: var(--solo-ink-soft);
+      }
+
+      .bs-tab.is-active {
+        background: #262728;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      }
+
+      .bs-tab-mark {
+        width: 12px;
+        height: 12px;
+        border-radius: 4px;
+        background: linear-gradient(135deg, var(--solo-accent), var(--solo-accent-strong));
+        opacity: 0.85;
+      }
+
+      .bs-tab-plus {
+        position: relative;
+        width: 26px;
+        height: 26px;
+        margin-left: 2px;
+      }
+
+      .bs-tab-plus::before,
+      .bs-tab-plus::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        background: #7c8089;
+        border-radius: 1px;
+      }
+
+      .bs-tab-plus::before {
+        width: 11px;
+        height: 1.5px;
+        transform: translate(-50%, -50%);
+      }
+
+      .bs-tab-plus::after {
+        width: 1.5px;
+        height: 11px;
+        transform: translate(-50%, -50%);
+      }
+
+      .bs-bar {
+        display: inline-block;
+        height: 7px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.09);
+        vertical-align: middle;
+      }
+
+      .bs-bar.strong {
+        background: rgba(255, 255, 255, 0.16);
+      }
+
+      .w-16 {
+        width: 16px;
+      }
+      .w-24 {
+        width: 24px;
+      }
+      .w-32 {
+        width: 32px;
+      }
+      .w-40 {
+        width: 40px;
+      }
+      .w-56 {
+        width: 56px;
+      }
+      .w-64 {
+        width: 64px;
+      }
+      .w-72 {
+        width: 72px;
+      }
+      .w-96 {
+        width: 96px;
+      }
+
+      .bs-chat {
+        position: relative;
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .bs-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 46px;
+        padding: 0 22px;
+        flex: 0 0 auto;
+      }
+
+      .bs-head-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 4px;
+        background: linear-gradient(135deg, var(--solo-accent), var(--solo-cyan));
+        opacity: 0.7;
+      }
+
+      .bs-head-slash {
+        color: var(--solo-ink-faint);
+        font-size: 11px;
+      }
+
+      .bs-head-panel {
+        position: relative;
+        width: 28px;
+        height: 28px;
+        margin-left: auto;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .bs-head-panel::before {
+        content: "";
+        position: absolute;
+        top: 8px;
+        left: 7px;
+        width: 13px;
+        height: 11px;
+        border: 1.5px solid #6f737d;
+        border-radius: 3px;
+      }
+
+      .bs-head-panel::after {
+        content: "";
+        position: absolute;
+        top: 8px;
+        left: 16px;
+        width: 1.5px;
+        height: 12px;
+        background: #6f737d;
+      }
+
+      .bs-stage {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        min-height: 0;
+        padding: 24px 24px 0;
+      }
+
+      .bs-stage .boot-mark {
+        width: 56px;
+        height: 56px;
+        border-radius: 17px;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 42px rgba(145, 132, 245, 0.14);
+      }
+
+      .bs-stage .boot-mark svg {
+        width: 36px;
+        height: 36px;
+      }
+
+      .bs-stage .boot-title {
+        font-size: 23px;
+        letter-spacing: -0.005em;
+      }
+
+      .bs-stage .boot-sub {
+        font-size: 12.5px;
+      }
+
+      .bs-stage .boot-bar {
+        width: 128px;
+        margin-top: 2px;
+      }
+
+      .bs-composer {
+        width: min(716px, calc(100% - 48px));
+        margin: 26px auto 46px;
+        padding: 14px 14px 10px;
+        border: 1px solid var(--solo-line);
+        border-radius: 16px;
+        background: #1c1d20;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.32);
+        flex: 0 0 auto;
+      }
+
+      .bs-composer-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .bs-chip {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .bs-chip.wide {
+        width: 58px;
+        height: 24px;
+        border-radius: 7px;
+      }
+
+      .bs-send {
+        width: 28px;
+        height: 28px;
+        margin-left: auto;
+        border-radius: 8px;
+        background: #2b2c30;
+      }
+
+      .bs-send::before {
+        content: "";
+        display: block;
+        width: 9px;
+        height: 9px;
+        margin: 9px auto 0;
+        border-top: 1.5px solid #8f929b;
+        border-right: 1.5px solid #8f929b;
+        transform: rotate(-45deg);
+      }
+
+      .bs-shimmer {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .bs-shimmer::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+        transform: translateX(-100%);
+        animation: bs-shimmer 2.6s ease-in-out infinite;
+      }
+
+      @keyframes bs-shimmer {
+        to {
+          transform: translateX(100%);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .bs-shimmer::after {
+          animation: none;
+        }
+      }
+
+      @media (max-height: 620px) {
+        .bs-stage {
+          padding-top: 12px;
+        }
+        .bs-stage .boot-hints,
+        .bs-stage .boot-bar {
+          display: none;
+        }
+        .bs-composer {
+          margin: 14px auto 20px;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .bs-head {
+          padding: 0 14px;
+        }
+        .bs-composer {
+          width: calc(100% - 24px);
+          margin-bottom: 24px;
+        }
+        .bs-tab:not(.is-active) {
+          display: none;
+        }
+      }
+
+      ::selection {
+        background: rgba(145, 132, 245, 0.32);
+        color: #ffffff;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--solo-accent);
+        outline-offset: 2px;
+      }
+
+      .bs-shell ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+
+      .bs-shell ::-webkit-scrollbar-thumb {
+        border: 3px solid transparent;
+        border-radius: 999px;
+        background: #34363c;
+        background-clip: padding-box;
+      }
+
+      .bs-tb {
+        background: linear-gradient(180deg, #1c1d20, #18191b);
+        box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+      }
+
+      .bs-tab.is-active::after {
+        content: "";
+        width: 4px;
+        height: 4px;
+        margin-left: 2px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .bs-head::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.04), transparent);
+      }
+
+      .bs-composer {
+        position: relative;
+      }
+
+      .bs-composer::before {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        border-radius: 17px;
+        padding: 1px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.01) 60%);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+      }
+
+      .bs-composer::after {
+        content: "";
+        position: absolute;
+        top: 12px;
+        left: 18px;
+        width: 44px;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .bs-stage::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: min(720px, 84vw);
+        height: min(420px, 50vh);
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(145, 132, 245, 0.09), transparent 72%);
+        transform: translate(-50%, -56%);
+        filter: blur(8px);
+        pointer-events: none;
+      }
+
+      .bs-stage > * {
+        position: relative;
+      }
+
+      .boot-hints span:hover {
+        border-color: var(--solo-line-strong);
+        color: var(--solo-ink-soft);
+      }
+
+      .nojs h2 {
+        margin: 22px 0 10px;
+        font-size: 14px;
+        font-weight: 650;
+        color: var(--solo-ink);
+      }
+
+      .nojs .nojs-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin: 16px 0 4px;
+      }
+
+      .nojs .nojs-feature {
+        padding: 12px 13px;
+        border: 1px solid var(--solo-line);
+        border-radius: var(--solo-radius-md);
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--solo-ink-faint);
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .nojs .nojs-feature strong {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--solo-ink);
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .nojs table {
+        width: 100%;
+        margin: 8px 0 16px;
+        border-collapse: collapse;
+        color: var(--solo-ink-soft);
+        font-size: 12.5px;
+      }
+
+      .nojs th,
+      .nojs td {
+        padding: 7px 8px;
+        border-bottom: 1px solid var(--solo-line);
+        text-align: left;
+      }
+
+      .nojs th {
+        color: var(--solo-ink-faint);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .nojs td:first-child {
+        width: 42%;
+        white-space: nowrap;
+      }
+
+      .nojs kbd {
+        display: inline-block;
+        padding: 1px 5px;
+        border: 1px solid var(--solo-line-strong);
+        border-bottom-width: 2px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--solo-ink);
+        font-family: var(--solo-mono);
+        font-size: 11px;
+      }
+
+      .nojs details {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--solo-line);
+        border-radius: var(--solo-radius-md);
+        background: rgba(255, 255, 255, 0.015);
+      }
+
+      .nojs summary {
+        cursor: pointer;
+        color: var(--solo-ink-soft);
+        font-size: 12.5px;
+        font-weight: 550;
+      }
+
+      .nojs details p:last-child {
+        margin-bottom: 0;
+      }
+
+      @media (prefers-contrast: more) {
+        :root {
+          --solo-ink-soft: #d5d8de;
+          --solo-ink-faint: #aeb2bb;
+          --solo-line: rgba(255, 255, 255, 0.22);
+          --solo-line-strong: rgba(255, 255, 255, 0.34);
+        }
+        .bs-bar {
+          background: rgba(255, 255, 255, 0.22);
+        }
+        .bs-shimmer::after {
+          display: none;
+        }
+      }
+
+      @media (prefers-color-scheme: light) {
+        html,
+        body {
+          background: var(--solo-bg);
+          color: var(--solo-ink);
+        }
+      }
+
+      @media (max-width: 420px) {
+        .boot-hints {
+          display: none;
+        }
+        .nojs .nojs-grid {
+          grid-template-columns: 1fr;
+        }
+        .nojs th,
+        .nojs td {
+          padding: 6px 4px;
+        }
+      }
+
+      .boot-mark svg {
+        animation: boot-breathe 3.2s ease-in-out infinite;
+      }
+
+      @keyframes boot-breathe {
+        0%,
+        100% {
+          transform: translateY(0);
+          filter: drop-shadow(0 0 0 rgba(145, 132, 245, 0));
+        }
+        50% {
+          transform: translateY(-1.5px);
+          filter: drop-shadow(0 4px 10px rgba(145, 132, 245, 0.3));
+        }
+      }
+
+      @supports (backdrop-filter: blur(8px)) {
+        .bs-tb {
+          backdrop-filter: saturate(120%) blur(8px);
+        }
+        .nojs-card {
+          backdrop-filter: blur(6px);
+        }
+      }
+
+      @supports not (backdrop-filter: blur(8px)) {
+        .bs-tb {
+          background: #1a1b1d;
+        }
+        .nojs-card {
+          background: #121316;
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .bs-tb,
+        .nojs-card {
+          backdrop-filter: none;
+          background: #151619;
+        }
+      }
+
+      .bs-stage .boot-hints span {
+        animation: boot-hint-in 0.6s ease-out both;
+      }
+
+      .bs-stage .boot-hints span:nth-child(2) {
+        animation-delay: 0.12s;
+      }
+
+      .bs-stage .boot-hints span:nth-child(3) {
+        animation-delay: 0.24s;
+      }
+
+      @keyframes boot-hint-in {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .bs-head-panel {
+        transition: background 0.15s ease, box-shadow 0.15s ease;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+      }
+
+      .bs-tab.is-active {
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+          0 1px 2px rgba(0, 0, 0, 0.3);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .boot-mark svg,
+        .bs-stage .boot-hints span {
+          animation: none;
+          filter: none;
+          transform: none;
+        }
+      }
+
+      .nojs .nojs-steps {
+        display: grid;
+        gap: 10px;
+        margin: 14px 0 4px;
+      }
+
+      .nojs .nojs-step {
+        display: grid;
+        grid-template-columns: 26px 1fr;
+        gap: 10px;
+        align-items: start;
+        padding: 11px 13px;
+        border: 1px solid var(--solo-line);
+        border-radius: var(--solo-radius-md);
+        background: rgba(255, 255, 255, 0.015);
+        color: var(--solo-ink-soft);
+        font-size: 12.5px;
+        line-height: 1.55;
+      }
+
+      .nojs .nojs-step b {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border: 1px solid var(--solo-line-strong);
+        border-radius: 8px;
+        background: rgba(145, 132, 245, 0.12);
+        color: var(--solo-ink);
+        font-family: var(--solo-mono);
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+
+      .nojs .nojs-step strong {
+        display: block;
+        margin-bottom: 2px;
+        color: var(--solo-ink);
+        font-weight: 600;
+      }
+
+      .nojs .nojs-faq {
+        display: grid;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .nojs .nojs-faq details {
+        margin: 0;
+      }
+
+      .nojs .nojs-faq summary::marker {
+        color: var(--solo-ink-faint);
+      }
+
+      .nojs .nojs-faq p {
+        margin: 10px 0 0;
+        color: var(--solo-ink-faint);
+        font-size: 12.5px;
+        line-height: 1.6;
+      }
+
+      .nojs .nojs-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+        margin-top: 22px;
+        padding-top: 14px;
+        border-top: 1px solid var(--solo-line);
+        color: var(--solo-ink-faint);
+        font-size: 11.5px;
+      }
+
+      .nojs .nojs-footer a {
+        font-weight: 500;
+      }
+
+      .nojs hr {
+        margin: 20px 0;
+        border: 0;
+        border-top: 1px solid var(--solo-line);
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          color: #111111;
+        }
+        .bs-shell,
+        .boot {
+          display: none !important;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="bs-shell" aria-hidden="true">
+        <div class="bs-tb">
+          <span class="bs-tb-search bs-shimmer"></span>
+          <span class="bs-tab is-active">
+            <i class="bs-tab-mark"></i>
+            <span class="bs-bar w-56 strong bs-shimmer"></span>
+          </span>
+          <span class="bs-tab"><span class="bs-bar w-40 bs-shimmer"></span></span>
+          <span class="bs-tab-plus"></span>
+        </div>
+        <div class="bs-chat">
+          <div class="bs-head">
+            <span class="bs-head-dot"></span>
+            <span class="bs-bar w-56 bs-shimmer"></span>
+            <span class="bs-head-slash">/</span>
+            <span class="bs-bar w-72 strong bs-shimmer"></span>
+            <span class="bs-head-panel"></span>
+          </div>
+          <div class="bs-stage" role="status" aria-live="polite" aria-label="Starting SOLO">
+            <div class="boot-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="9" y="6" width="11" height="20" rx="5.5" fill="#9184f5" />
+                <circle cx="24" cy="9.5" r="2.8" fill="#56d4e3" />
+                <path d="M12.8 16h3.4" stroke="#061014" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h1 class="boot-title">SOLO</h1>
+            <p class="boot-sub">Connecting to the local workspace…</p>
+            <div class="boot-bar" aria-hidden="true"></div>
+            <div class="boot-hints" aria-hidden="true">
+              <span>Ctrl+K palette</span>
+              <span>Ctrl+P quick open</span>
+              <span>Alt+Shift+S settings</span>
+            </div>
+          </div>
+          <div class="bs-composer">
+            <span class="bs-bar w-96 bs-shimmer"></span>
+            <span class="bs-bar w-64 bs-shimmer" style="margin-top: 8px"></span>
+            <div class="bs-composer-row">
+              <span class="bs-chip"></span>
+              <span class="bs-chip wide bs-shimmer"></span>
+              <span class="bs-send"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <noscript>
+      <div class="nojs">
+        <div class="nojs-card">
+          <div class="nojs-brand">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#0b0b0e" />
+              <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#ffffff" stroke-opacity="0.09" />
+              <rect x="9" y="6" width="11" height="20" rx="5.5" fill="#9184f5" />
+              <circle cx="24" cy="9.5" r="2.8" fill="#56d4e3" />
+              <path d="M12.8 16h3.4" stroke="#061014" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <div>
+              <strong>SOLO</strong>
+              <span>One agent. One workspace.</span>
+            </div>
+          </div>
+          <h1>JavaScript is required</h1>
+          <p>
+            The SOLO interface is an interactive single-page app that connects to the local workspace service.
+            Enable JavaScript in your browser, then reload this page.
+          </p>
+          <ol>
+            <li>Open your browser settings and allow JavaScript for this local address.</li>
+            <li>Reload the page.</li>
+            <li>If you are running from source, start the local stack with <code>npm run dev</code>.</li>
+          </ol>
+          <pre><code># from the project folder
+npm install
+npm run dev
+
+# or serve the production build
+npm run build
+npm start</code></pre>
+          <p class="nojs-note">
+            SOLO binds to <code>127.0.0.1</code> only. Read the
+            <a href="https://github.com/rushbytelabs/solo#readme">documentation</a> for setup, shortcuts and
+            architecture notes.
+          </p>
+          <h2>What SOLO gives you</h2>
+          <div class="nojs-grid">
+            <div class="nojs-feature">
+              <strong>Chat with modes</strong>
+              Chat, Plan, Build and Review with per-class permissions and evidence-gated completion.
+            </div>
+            <div class="nojs-feature">
+              <strong>One right workbench</strong>
+              Review changes, browse the web, run a terminal and open files from a single launcher.
+            </div>
+            <div class="nojs-feature">
+              <strong>Multi-tab editor</strong>
+              Preview and pinned tabs, split panes, inline save, diff toggle and read-only fallback.
+            </div>
+            <div class="nojs-feature">
+              <strong>Local and private</strong>
+              Your workspace, chats, checkpoints and memory stay on this machine under <code>.solo/</code>.
+            </div>
+          </div>
+          <h2>Keyboard shortcuts</h2>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Action</th>
+                <th scope="col">Shortcut</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Command palette</td>
+                <td><kbd>Ctrl</kbd> + <kbd>K</kbd></td>
+              </tr>
+              <tr>
+                <td>Quick open file</td>
+                <td><kbd>Ctrl</kbd> + <kbd>P</kbd></td>
+              </tr>
+              <tr>
+                <td>Settings</td>
+                <td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></td>
+              </tr>
+              <tr>
+                <td>Toggle workbench</td>
+                <td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd></td>
+              </tr>
+              <tr>
+                <td>Open Review</td>
+                <td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd></td>
+              </tr>
+              <tr>
+                <td>Open Browser</td>
+                <td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>B</kbd></td>
+              </tr>
+              <tr>
+                <td>Open Terminal</td>
+                <td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd></td>
+              </tr>
+              <tr>
+                <td>Open file picker</td>
+                <td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>P</kbd></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="nojs-steps">
+            <div class="nojs-step">
+              <b>1</b>
+              <div>
+                <strong>Allow JavaScript for this address</strong>
+                Open your browser's site settings for this local page and turn JavaScript on. Privacy extensions or
+                strict modes can also block scripts.
+              </div>
+            </div>
+            <div class="nojs-step">
+              <b>2</b>
+              <div>
+                <strong>Reload the page</strong>
+                SOLO reconnects to the local service automatically. Nothing was changed on disk; open chats and
+                drafts come back.
+              </div>
+            </div>
+            <div class="nojs-step">
+              <b>3</b>
+              <div>
+                <strong>Still empty? Start the stack from source</strong>
+                Run the two commands below in the project folder, then open the printed local address.
+              </div>
+            </div>
+          </div>
+          <details>
+            <summary>Why do I see this page instead of the app?</summary>
+            <p>
+              This fallback is only rendered when the browser does not run JavaScript. The SOLO interface needs
+              JavaScript for the live chat stream, editor, terminal and workbench. Nothing was changed on disk;
+              enable JavaScript and reload to continue where you left off.
+            </p>
+          </details>
+          <div class="nojs-faq">
+            <details>
+              <summary>Where is my data stored?</summary>
+              <p>
+                Chats, drafts, checkpoints and project memory live under <code>.solo/</code> inside your workspace
+                folder. Interface preferences stay in local browser storage. The service only binds to
+                <code>127.0.0.1</code>, so nothing leaves this machine unless you send it to a model provider.
+              </p>
+            </details>
+            <details>
+              <summary>Which browsers are supported?</summary>
+              <p>
+                Current Chromium-based browsers (Chrome, Edge, Brave, Arc) and Firefox are supported for the web
+                interface. The Windows desktop app uses its own bundled runtime and needs no browser at all.
+              </p>
+            </details>
+            <details>
+              <summary>Can I use the desktop app instead?</summary>
+              <p>
+                Yes. Run <code>npm run build:desktop</code> and <code>npm run desktop</code> from source, or build
+                the Windows installer with <code>npm run dist:win</code>. Packaged releases bundle the local
+                service, the starter workspace and the agent runtime.
+              </p>
+            </details>
+          </div>
+          <div class="nojs-footer">
+            <span>SOLO v1.0.0</span>
+            <a href="https://github.com/rushbytelabs/solo">GitHub</a>
+            <a href="https://github.com/rushbytelabs/solo/blob/main/SUPPORT.md">Support</a>
+            <a href="https://github.com/rushbytelabs/solo/blob/main/SECURITY.md">Security</a>
+            <a href="https://github.com/rushbytelabs/solo/blob/main/LICENSE">MIT License</a>
+          </div>
+        </div>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

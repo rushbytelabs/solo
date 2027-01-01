@@ -72,7 +72,7 @@ run(
   ],
   "make_iss",
 );
-run(python, [path.join("scripts", "complete-wizard-small.py"), "--project", root], "wizard-small images");
+run(process.execPath, [path.join("scripts", "complete-wizard-small.mjs"), "--project", root], "wizard-small images");
 
 // Post-process the generated script before validation/compile:
 //  - full seven-size small-wizard set for Inno 6.6+ (DPI 100%-250%)
