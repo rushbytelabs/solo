@@ -11,6 +11,12 @@ installer/*.exe
 workspace/
 .solo/
 *.log
+/server/NOTES.md
+
+# test & tooling output
+coverage/
+.tmp/
+.temp/
 
 # secrets & env
 .env

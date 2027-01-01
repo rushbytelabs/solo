@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/rushbytelabs/solo/security/advisories/new
+    about: Report security issues privately, never in a public issue.
+  - name: Support guide
+    url: https://github.com/rushbytelabs/solo/blob/main/SUPPORT.md
+    about: Where to ask questions and what to include.
+  - name: Contributing guide
+    url: https://github.com/rushbytelabs/solo/blob/main/CONTRIBUTING.md
+    about: Development setup, workflow and pull request checklist.

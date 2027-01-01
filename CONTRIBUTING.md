@@ -43,10 +43,12 @@ npm install
 ## Workflow
 1. Fork the repository and create a branch from `main`: `git checkout -b feat/short-description`
 2. Make one focused change.
-3. Run the test suite.
+3. Run the checks. Required for every change: `npm run typecheck`, `npm run typecheck:server` and `npm run test:intel`. Also run `npm run typecheck:electron` when Electron code changes and `npm run build` when the web UI changes. On Windows, `npm run smoke` exercises the full HTTP/SSE stack against a mock server.
 4. Update documentation and add an entry under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md) when behavior changes.
 5. Commit with clear conventional messages: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
 6. Open a pull request describing what changed and how it was verified.
+
+For the process model, module boundaries and release pipeline, read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Pull request checklist
 - [ ] Tests pass locally (or the PR explains why they could not be run).
@@ -58,7 +60,11 @@ npm install
 
 ## Code style
 - Follow the existing conventions in the codebase and the rules in `.editorconfig`.
+- TypeScript strict mode is on for web, server and Electron targets; keep it clean.
+- UI styling belongs in the stylesheet layers: `web/src/styles.css` (base), `shell.css` (layout), `polish.css` (polish) and `solo.css` (graphite skin, loaded last).
+- Keep user-facing text free of internal model, provider and vendor names; describe capabilities instead.
 - Keep changes small and reviewable; avoid unrelated refactors.
+- Do not commit build output (`out/`, `release/`, `dist/`), local workspace data (`workspace/`, `.solo/`) or logs.
 
 ## Review process
 A maintainer reviews every pull request for correctness, security, tests, and maintainability. Feedback is given constructively and respectfully - see [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

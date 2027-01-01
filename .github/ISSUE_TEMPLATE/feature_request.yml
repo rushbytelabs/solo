@@ -1,0 +1,53 @@
+name: Feature request
+description: Suggest a new capability or improvement for SOLO.
+title: "feat: "
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem or friction are you hitting? Focus on the need, not only a solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should SOLO do instead? Sketches, screenshots or examples welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches or workarounds you have tried.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Chat & agent modes
+        - Editor
+        - Review / changes
+        - Browser
+        - Terminal & tasks
+        - Workspace tools
+        - Layout & appearance
+        - Desktop app / installer
+        - Documentation
+        - Other / unsure
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Mockups, links or related discussions.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this has not been requested yet.
+          required: true

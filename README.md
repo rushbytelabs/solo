@@ -5,6 +5,7 @@
 </picture>
 
 <p align="center">
+  <a href="https://github.com/rushbytelabs/solo/actions/workflows/ci.yml"><img src="https://github.com/rushbytelabs/solo/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-7C3AED" alt="MIT License"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/version-1.0.0-06B6D4" alt="Version 1.0.0"></a>
   <a href="https://buymeacoffee.com/rushbytelabs"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
@@ -82,7 +83,7 @@ The installer is unsigned unless a code-signing certificate is configured.
 - **Workbench** — click the panel icon in the chat header or press the shortcut for the tool you want. The launcher rows are Review, Browser, Terminal and Open file. Close a tab with its `×`; open the launcher again with the workbench `+`.
 - **Browser** — type a URL or search terms in the address bar. Start-page shortcuts open a local app, GitHub, MDN or DuckDuckGo. The external-link button opens the current page in your default browser.
 - **Editor** — click a file in Review or Open file. A single click opens a preview tab; editing or pinning keeps it. `Ctrl+P` opens files permanently, `Ctrl+W` closes the active tab, `Ctrl+Tab` cycles tabs.
-- **Settings** — the gear icon in the title area (or the command palette) opens appearance, behaviour, shortcut reference, session and about panels.
+- **Settings** — open with `Alt+Shift+S`, the status-bar gear or the command palette: accent colour, feed density, reasoning visibility, timestamps, send key, notifications, session controls, chat export, shortcut reference and reset to defaults.
 - **Command palette** — `Ctrl+K` searches files, chats, workbench tools, dock tabs, layout presets, settings and actions.
 
 ## Configuration
@@ -119,7 +120,7 @@ scripts/               server bundle, release packaging, installer build, infra/
 installer/SOLO.iss     Inno Setup script (stable AppId, branded wizard, factory-reset install)
 build/                 generated branding: icon, wizard images, branding report
 workspace/             default project folder the agent works in (gitignored)
-docs/                  README banner and screenshots
+docs/                  README banner, real screenshots and architecture guide
 ```
 
 ## Scripts
@@ -142,9 +143,13 @@ docs/                  README banner and screenshots
 | `npm run bench:static` / `bench:infra` | API and infrastructure benchmarks |
 | `npm run verify` | Typechecks + intelligence selftest + smoke suite |
 
+## Architecture
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the process model, module map, request and stream flow, browser proxy design, security model, on-disk data and build/release pipeline.
+
 ## Contributing
 
-Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, workflow, style and the PR checklist, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations.
+Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, workflow, style and the PR checklist, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations. Open a [bug report](https://github.com/rushbytelabs/solo/issues/new/choose) or [feature request](https://github.com/rushbytelabs/solo/issues/new/choose) using the issue templates.
 
 ## Security
 

@@ -3,9 +3,32 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "SOLO — one agent, one workspace. A local AI workspace with live diffs, persistent chats and automatic session recovery.",
-  "author": "SOLO",
+  "description": "SOLO — one agent, one workspace. A local-first AI workspace with a private agent runtime, multi-tab editor, workbench, terminal and embedded browser.",
+  "author": "RushByte Labs",
+  "license": "MIT",
+  "homepage": "https://github.com/rushbytelabs/solo#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rushbytelabs/solo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rushbytelabs/solo/issues"
+  },
+  "keywords": [
+    "ai",
+    "ai-agent",
+    "coding-agent",
+    "local-first",
+    "electron",
+    "react",
+    "typescript",
+    "windows",
+    "workspace"
+  ],
   "main": "./out/main/index.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "concurrently -k -n server,web -c cyan,magenta \"npm:dev:server\" \"npm:dev:web\"",
     "dev:server": "tsx watch server/index.ts",

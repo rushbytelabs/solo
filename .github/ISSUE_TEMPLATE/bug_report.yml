@@ -1,0 +1,86 @@
+name: Bug report
+description: Report a reproducible problem with SOLO.
+title: "bug: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please remove secrets, tokens and personal data from logs and screenshots before submitting.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: A clear, short description of what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact steps, input and workspace setup needed to see the problem.
+      placeholder: |
+        1. Open SOLO and ...
+        2. Click ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened. Include error messages, screenshots or logs where useful.
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where did it happen?
+      options:
+        - Desktop app (Windows)
+        - Web UI in browser
+        - Local API / CLI
+        - Build or installer
+        - Documentation
+        - Other / unsure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SOLO version
+      description: Found in Settings → About or the installer filename.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS version, Node.js version, and browser if relevant.
+      placeholder: Windows 11 24H2, Node 24.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Logs, screenshots, workarounds or related issues.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this has not been reported yet.
+          required: true
+        - label: I removed secrets, tokens and personal data from everything attached.
+          required: true
+        - label: This is not a security vulnerability (those go through SECURITY.md).
+          required: true
