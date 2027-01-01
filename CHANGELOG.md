@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `npm run audit:release` — package audit covering required payload, renderer asset references, seed cleanliness, hashes and a packaged-UI vendor-name scan.
+
+### Changed
+- Web shell ships a pre-hydration app skeleton, complete meta tags and a full no-JavaScript fallback with setup steps, feature notes, shortcuts and FAQ.
+- Installer wizard-size thumbnails are generated from `build/icon.png` by a dependency-free Node script; the generated `installer/SOLO.iss` is no longer tracked.
+
 ## [1.0.0] - 2027-01-01
 
 ### Added
